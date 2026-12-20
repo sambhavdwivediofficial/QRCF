@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "qrcf"
 version = "0.1.0"
-description = "Quantum-Resilient Cryptographic Framework - a research-oriented post-quantum cryptography framework built without external cryptographic dependencies."
+description = "Quantum-Resilient Cryptographic Framework"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -18,19 +18,14 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Rust",
 ]
-dependencies = [
-  # No cryptographic dependencies: every primitive is implemented in this
-  # repository (see src/qrcf/symmetric, post_quantum, signatures, research).
-  # Non-cryptographic tooling only, e.g.:
-  # "typer>=0.12",   # CLI framework
-]
+dependencies = []
 
 [project.optional-dependencies]
 dev = [
-  # "pytest>=8.0",
-  # "pytest-cov",
-  # "mypy",
-  # "ruff",
+  "pytest>=8.0",
+  "pytest-cov",
+  "mypy",
+  "ruff",
 ]
 
 [project.scripts]

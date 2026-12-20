@@ -21,16 +21,9 @@ def _configure_once() -> None:
 
 
 def get_logger(name: str) -> logging.Logger:
-    """Return a logger under the 'qrcf' namespace. Always use this instead
-    of logging.getLogger() directly inside the package."""
     _configure_once()
     return logging.getLogger(f"qrcf.{name}")
 
 
 def redact(_value: object) -> str:
-    """Placeholder to use in place of any secret (key, plaintext, shared
-    secret, password) that would otherwise appear in a log message.
-
-    Usage: logger.info("derived session key: %s", redact(key))
-    """
     return "<redacted>"

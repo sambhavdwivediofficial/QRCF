@@ -79,7 +79,6 @@ def _lanes_to_bytes(lanes: list) -> bytes:
 
 def _keccak_f1600(state_bytes: bytes) -> bytes:
     lanes = _bytes_to_lanes(state_bytes)
-
     for round_index in range(_NUM_ROUNDS):
         column_parity = [
             lanes[x][0] ^ lanes[x][1] ^ lanes[x][2] ^ lanes[x][3] ^ lanes[x][4]
@@ -92,22 +91,18 @@ def _keccak_f1600(state_bytes: bytes) -> bytes:
         for x in range(5):
             for y in range(5):
                 lanes[x][y] ^= theta[x]
-
         rotated = [[0] * 5 for _ in range(5)]
         for x in range(5):
             for y in range(5):
                 rotated[y][(2 * x + 3 * y) % 5] = _rotate_left(
                     lanes[x][y], _ROTATION_OFFSETS[x][y]
                 )
-
         for x in range(5):
             for y in range(5):
                 lanes[x][y] = rotated[x][y] ^ (
                     (~rotated[(x + 1) % 5][y]) & rotated[(x + 2) % 5][y] & _LANE_MASK
                 )
-
         lanes[0][0] ^= _ROUND_CONSTANTS[round_index]
-
     return _lanes_to_bytes(lanes)
 
 
@@ -123,15 +118,12 @@ def _pad10_star_1(message: bytes, rate_bytes: int, domain_suffix: int) -> bytes:
 def _sponge(message: bytes, rate_bytes: int, domain_suffix: int, output_length: int) -> bytes:
     if output_length < 0:
         raise InvalidParameterError("output_length must not be negative")
-
     state = bytes(KECCAK_STATE_SIZE_BYTES)
     padded = _pad10_star_1(message, rate_bytes, domain_suffix)
-
     for offset in range(0, len(padded), rate_bytes):
         block = padded[offset:offset + rate_bytes]
         absorbed = bytes(a ^ b for a, b in zip(state, block)) + state[len(block):]
         state = _keccak_f1600(absorbed)
-
     output = bytearray()
     while len(output) < output_length:
         output += state[:rate_bytes]
@@ -141,20 +133,16 @@ def _sponge(message: bytes, rate_bytes: int, domain_suffix: int, output_length: 
 
 
 def sha3_256(message: bytes) -> bytes:
-    """Return the 32-byte SHA3-256 digest of message (FIPS 202)."""
     return _sponge(message, SHA3_256_RATE_BYTES, _NIST_HASH_SUFFIX, 32)
 
 
 def sha3_512(message: bytes) -> bytes:
-    """Return the 64-byte SHA3-512 digest of message (FIPS 202)."""
     return _sponge(message, SHA3_512_RATE_BYTES, _NIST_HASH_SUFFIX, 64)
 
 
 def shake128(message: bytes, output_length: int) -> bytes:
-    """Return output_length bytes of SHAKE128 output for message (FIPS 202)."""
     return _sponge(message, SHAKE128_RATE_BYTES, _NIST_SHAKE_SUFFIX, output_length)
 
 
 def shake256(message: bytes, output_length: int) -> bytes:
-    """Return output_length bytes of SHAKE256 output for message (FIPS 202)."""
     return _sponge(message, SHAKE256_RATE_BYTES, _NIST_SHAKE_SUFFIX, output_length)
