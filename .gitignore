@@ -29,6 +29,7 @@ benchmarks/results/*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+.github/
 z@Z
 .DS_Store
 Thumbs.db
