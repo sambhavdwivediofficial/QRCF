@@ -1,4 +1,4 @@
-# QRCF — Quantum-Resilient Cryptographic Framework
+# Quantum-Resilient Cryptographic Framework
 
 **QRCF** is a research-oriented cryptographic framework, built from first
 principles, for designing, implementing, evaluating and benchmarking
