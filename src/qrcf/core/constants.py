@@ -1,0 +1,44 @@
+from __future__ import annotations
+
+# --- Library identity ---
+
+LIBRARY_NAME = "qrcf"
+LIBRARY_VERSION = "0.1.0"
+
+# --- AES-256-GCM (FIPS 197 / SP 800-38D) ---
+
+AES_256_KEY_SIZE = 32
+AES_BLOCK_SIZE = 16
+GCM_NONCE_SIZE = 12
+GCM_TAG_SIZE = 16
+
+# --- ChaCha20-Poly1305 (RFC 8439) ---
+
+CHACHA20_KEY_SIZE = 32
+CHACHA20_NONCE_SIZE = 12
+POLY1305_TAG_SIZE = 16
+
+# --- Keccak / SHA-3 (FIPS 202) ---
+
+KECCAK_STATE_SIZE_BITS = 1600
+KECCAK_STATE_SIZE_BYTES = KECCAK_STATE_SIZE_BITS // 8
+SHA3_256_RATE_BYTES = 136
+SHA3_512_RATE_BYTES = 72
+SHAKE128_RATE_BYTES = 168
+SHAKE256_RATE_BYTES = 136
+
+# --- Key derivation ---
+
+MIN_PASSWORD_KDF_SALT_SIZE = 16
+
+# --- Algorithm identifiers (used in CLI args and serialized headers) ---
+
+ALG_AES_256_GCM = "aes-256-gcm"
+ALG_CHACHA20_POLY1305 = "chacha20-poly1305"
+ALG_ML_KEM = "ml-kem"
+ALG_ML_DSA = "ml-dsa"
+ALG_RESEARCH_CIPHER = "qrcf-research-cipher"
+
+SYMMETRIC_ALGORITHMS = (ALG_AES_256_GCM, ALG_CHACHA20_POLY1305)
+KEM_ALGORITHMS = (ALG_ML_KEM,)
+SIGNATURE_ALGORITHMS = (ALG_ML_DSA,)

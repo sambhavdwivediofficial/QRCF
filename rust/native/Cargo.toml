@@ -1,0 +1,14 @@
+[package]
+name = "native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Python bindings exposing the primitives crate to the Python package."
+
+[lib]
+name = "native"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+primitives = { path = "../primitives" }

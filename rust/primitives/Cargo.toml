@@ -1,0 +1,12 @@
+[package]
+name = "primitives"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Original, from-scratch cryptographic primitives and research constructions for QRCF."
+
+[lib]
+name = "primitives"
+path = "src/lib.rs"
+
+[dependencies]
