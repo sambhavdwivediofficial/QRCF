@@ -1,9 +1,17 @@
 from __future__ import annotations
 
-from qrcf.core.constants import ALG_CHACHA20_POLY1305, CHACHA20_KEY_SIZE, CHACHA20_NONCE_SIZE
+from qrcf.core.constants import (
+    ALG_CHACHA20_POLY1305,
+    CHACHA20_KEY_SIZE,
+    CHACHA20_NONCE_SIZE,
+)
 from qrcf.core.exceptions import TamperDetectedError
 from qrcf.core.types import AEADCiphertext
-from qrcf.symmetric.base import constant_time_equal, require_key_size, require_nonce_size
+from qrcf.symmetric.base import (
+    constant_time_equal,
+    require_key_size,
+    require_nonce_size,
+)
 
 _CONSTANTS = (0x61707865, 0x3320646E, 0x79622D32, 0x6B206574)
 _MASK32 = 0xFFFFFFFF

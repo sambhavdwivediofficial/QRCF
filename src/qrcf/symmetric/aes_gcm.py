@@ -4,7 +4,11 @@ from qrcf.core.constants import AES_256_KEY_SIZE, ALG_AES_256_GCM, GCM_NONCE_SIZ
 from qrcf.core.exceptions import TamperDetectedError
 from qrcf.core.types import AEADCiphertext
 from qrcf.primitives.block_cipher_math import build_rcon, build_sbox, mix_column
-from qrcf.symmetric.base import constant_time_equal, require_key_size, require_nonce_size
+from qrcf.symmetric.base import (
+    constant_time_equal,
+    require_key_size,
+    require_nonce_size,
+)
 
 _SBOX = build_sbox()
 _RCON = build_rcon(15)
