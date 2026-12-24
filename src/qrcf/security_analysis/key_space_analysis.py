@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from qrcf.core.exceptions import InvalidParameterError
-from qrcf.security_analysis.collision_analysis import birthday_bound_collision_probability
+from qrcf.security_analysis.collision_analysis import (
+    birthday_bound_collision_probability,
+)
 
 
 def key_space_bits(key_size_bytes: int) -> int:

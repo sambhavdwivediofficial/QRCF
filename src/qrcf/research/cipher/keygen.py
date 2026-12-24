@@ -3,7 +3,11 @@ from __future__ import annotations
 from qrcf.core.types import KeyPair
 from qrcf.key_management.secure_random import generate_key
 from qrcf.primitives.polynomial_ring import PolynomialRing
-from qrcf.research.cipher.math_utils import encode_poly, sample_small_poly, sample_uniform_poly
+from qrcf.research.cipher.math_utils import (
+    encode_poly,
+    sample_small_poly,
+    sample_uniform_poly,
+)
 from qrcf.research.cipher.parameters import ResearchCipherParameters
 
 
