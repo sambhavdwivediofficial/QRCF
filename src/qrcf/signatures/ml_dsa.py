@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 
 from qrcf.core.exceptions import InvalidKeyError, InvalidParameterError
