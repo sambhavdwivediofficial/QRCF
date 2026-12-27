@@ -1,8 +1,6 @@
 import io
 from contextlib import redirect_stdout
 
-import pytest
-
 from qrcf.cli.main import build_parser
 
 
@@ -60,18 +58,34 @@ def test_ml_kem_encapsulate_decapsulate_roundtrip():
     assert recovered_secret == shared_secret
 
 
-def test_sign_not_implemented():
-    parser = build_parser()
-    args = parser.parse_args(["sign"])
-    with pytest.raises(NotImplementedError):
-        args.handler(args)
+def test_ml_dsa_sign_verify_roundtrip():
+    out = _run(["keygen", "--algorithm", "ml-dsa-65"])
+    lines = out.strip().splitlines()
+    public_key = lines[0].split(": ")[1]
+    private_key = lines[1].split(": ")[1]
+
+    out2 = _run(["sign", "--algorithm", "ml-dsa-65", "--private-key", private_key, "--message", "hello cli"])
+    signature = out2.strip().split(": ")[1]
+
+    out3 = _run(
+        ["verify", "--algorithm", "ml-dsa-65", "--public-key", public_key, "--message", "hello cli", "--signature", signature]
+    )
+    assert out3.strip() == "valid: True"
 
 
-def test_verify_not_implemented():
-    parser = build_parser()
-    args = parser.parse_args(["verify"])
-    with pytest.raises(NotImplementedError):
-        args.handler(args)
+def test_ml_dsa_verify_rejects_tampered_message():
+    out = _run(["keygen", "--algorithm", "ml-dsa-65"])
+    lines = out.strip().splitlines()
+    public_key = lines[0].split(": ")[1]
+    private_key = lines[1].split(": ")[1]
+
+    out2 = _run(["sign", "--algorithm", "ml-dsa-65", "--private-key", private_key, "--message", "hello cli"])
+    signature = out2.strip().split(": ")[1]
+
+    out3 = _run(
+        ["verify", "--algorithm", "ml-dsa-65", "--public-key", public_key, "--message", "tampered", "--signature", signature]
+    )
+    assert out3.strip() == "valid: False"
 
 
 def test_analyze_command():
