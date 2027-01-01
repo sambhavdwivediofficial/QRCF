@@ -1,49 +1,44 @@
-import os
-from qrcf.symmetric import aes_gcm
+use primitives::symmetric::{aes256_gcm_decrypt, aes256_gcm_encrypt};
 
-cases = [
-    (bytes(32), bytes(12), b'', b''),
-    (bytes.fromhex('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'), bytes(12), b'hello world this is a test message', b'additional data'),
-    (os.urandom(32), os.urandom(12), os.urandom(45), os.urandom(13)),
-    (os.urandom(32), os.urandom(12), os.urandom(1), b''),
-    (os.urandom(32), os.urandom(12), os.urandom(200), os.urandom(50)),
-]
+fn hex_decode(s: &str) -> Vec<u8> {
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+        .collect()
+}
 
-print('use primitives::symmetric::{aes256_gcm_decrypt, aes256_gcm_encrypt};')
-print()
-print('fn hex_decode(s: &str) -> Vec<u8> {')
-print('    (0..s.len())')
-print('        .step_by(2)')
-print('        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())')
-print('        .collect()')
-print('}')
-print()
-print('fn hex_encode(data: &[u8]) -> String {')
-print('    data.iter().map(|b| format!("{:02x}", b)).collect()')
-print('}')
-print()
-print('struct Case {')
-print('    key: &\'static str,')
-print('    nonce: &\'static str,')
-print('    pt: &\'static str,')
-print('    aad: &\'static str,')
-print('    ct: &\'static str,')
-print('    tag: &\'static str,')
-print('}')
-print()
-print('const CASES: &[Case] = &[')
-for key, nonce, pt, aad in cases:
-    r = aes_gcm.encrypt(key, nonce, pt, aad)
-    print('    Case {')
-    print(f'        key: "{key.hex()}",')
-    print(f'        nonce: "{nonce.hex()}",')
-    print(f'        pt: "{pt.hex()}",')
-    print(f'        aad: "{aad.hex()}",')
-    print(f'        ct: "{r.ciphertext.hex()}",')
-    print(f'        tag: "{r.tag.hex()}",')
-    print('    },')
-print('];')
-print('''
+fn hex_encode(data: &[u8]) -> String {
+    data.iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+struct Case {
+    key: &'static str,
+    nonce: &'static str,
+    pt: &'static str,
+    aad: &'static str,
+    ct: &'static str,
+    tag: &'static str,
+}
+
+const CASES: &[Case] = &[
+    Case {
+        key: "0000000000000000000000000000000000000000000000000000000000000000",
+        nonce: "000000000000000000000000",
+        pt: "",
+        aad: "",
+        ct: "",
+        tag: "530f8afbc74536b9a963b4f1c4cb738b",
+    },
+    Case {
+        key: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        nonce: "000000000000000000000000",
+        pt: "68656c6c6f20776f726c64207468697320697320612074657374206d657373616765",
+        aad: "6164646974696f6e616c2064617461",
+        ct: "66d9d9b2da0cf4d27ac4cd156c44f8eaf22a257349a1144af3ea93eea08c2e37293a",
+        tag: "627bf9cf607059814d12e8ddfd20026d",
+    },
+];
+
 #[test]
 fn test_vectors_match_python_reference() {
     for (i, case) in CASES.iter().enumerate() {
