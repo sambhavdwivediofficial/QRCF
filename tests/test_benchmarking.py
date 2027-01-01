@@ -20,14 +20,24 @@ def test_time_operation_measures_positive_durations():
 
 def test_operations_per_second_is_inverse_of_mean():
     result = BenchmarkResult(
-        operation="x", iterations=1, total_seconds=0.5, mean_seconds=0.5, min_seconds=0.5, max_seconds=0.5
+        operation="x",
+        iterations=1,
+        total_seconds=0.5,
+        mean_seconds=0.5,
+        min_seconds=0.5,
+        max_seconds=0.5,
     )
     assert abs(result.operations_per_second - 2.0) < 1e-9
 
 
 def test_operations_per_second_handles_zero_mean():
     result = BenchmarkResult(
-        operation="x", iterations=1, total_seconds=0.0, mean_seconds=0.0, min_seconds=0.0, max_seconds=0.0
+        operation="x",
+        iterations=1,
+        total_seconds=0.0,
+        mean_seconds=0.0,
+        min_seconds=0.0,
+        max_seconds=0.0,
     )
     assert result.operations_per_second == float("inf")
 

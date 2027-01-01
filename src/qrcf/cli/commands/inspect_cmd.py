@@ -17,7 +17,9 @@ def _run(args) -> None:
         ek_size = 384 * p.k + 32
         dk_size = 768 * p.k + 96
         ct_size = 32 * (p.du * p.k + p.dv)
-        print(f"  {scheme.algorithm}: public_key={ek_size}B private_key={dk_size}B ciphertext={ct_size}B")
+        print(
+            f"  {scheme.algorithm}: public_key={ek_size}B private_key={dk_size}B ciphertext={ct_size}B"
+        )
 
     print("Post-quantum digital signature mechanisms:")
     for scheme in (ml_dsa.ML_DSA_44, ml_dsa.ML_DSA_65, ml_dsa.ML_DSA_87):
@@ -27,7 +29,9 @@ def _run(args) -> None:
         sk_size = 128 + s_bytes * p.l + s_bytes * p.k + 416 * p.k
         z_bytes = 18 * 32 if p.gamma_1 == (1 << 17) else 20 * 32
         sig_size = p.c_tilde_bytes + p.l * z_bytes + p.omega + p.k
-        print(f"  {scheme.algorithm}: public_key={pk_size}B private_key={sk_size}B signature={sig_size}B")
+        print(
+            f"  {scheme.algorithm}: public_key={pk_size}B private_key={sk_size}B signature={sig_size}B"
+        )
 
     print("Experimental research constructions (NOT for production use):")
     print(
@@ -37,5 +41,7 @@ def _run(args) -> None:
 
 
 def register(subparsers) -> None:
-    parser = subparsers.add_parser("inspect", help="List available algorithms and parameter sets")
+    parser = subparsers.add_parser(
+        "inspect", help="List available algorithms and parameter sets"
+    )
     parser.set_defaults(handler=_run)

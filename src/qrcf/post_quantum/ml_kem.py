@@ -70,10 +70,18 @@ def _multiply_ntts(f_hat: list, g_hat: list) -> list:
     result = [0] * 256
     for i in range(64):
         r0, r1 = _base_case_multiply(
-            f_hat[4 * i], f_hat[4 * i + 1], g_hat[4 * i], g_hat[4 * i + 1], _ZETAS[64 + i]
+            f_hat[4 * i],
+            f_hat[4 * i + 1],
+            g_hat[4 * i],
+            g_hat[4 * i + 1],
+            _ZETAS[64 + i],
         )
         r2, r3 = _base_case_multiply(
-            f_hat[4 * i + 2], f_hat[4 * i + 3], g_hat[4 * i + 2], g_hat[4 * i + 3], -_ZETAS[64 + i]
+            f_hat[4 * i + 2],
+            f_hat[4 * i + 3],
+            g_hat[4 * i + 2],
+            g_hat[4 * i + 3],
+            -_ZETAS[64 + i],
         )
         result[4 * i] = r0
         result[4 * i + 1] = r1
@@ -254,7 +262,7 @@ def _k_pke_encrypt(ek_pke: bytes, m: bytes, r: bytes, params: MLKEMParameters) -
     k, eta1, eta2, du, dv = params.k, params.eta1, params.eta2, params.du, params.dv
 
     t_hat_bytes, rho = ek_pke[:-32], ek_pke[-32:]
-    t_hat = [_byte_decode(t_hat_bytes[384 * i:384 * (i + 1)], 12) for i in range(k)]
+    t_hat = [_byte_decode(t_hat_bytes[384 * i : 384 * (i + 1)], 12) for i in range(k)]
     reencoded = b"".join(_byte_encode(t_hat[i], 12) for i in range(k))
     if reencoded != t_hat_bytes:
         raise InvalidKeyError("ML-KEM encapsulation key failed the modulus check")
@@ -285,11 +293,11 @@ def _k_pke_decrypt(dk_pke: bytes, c: bytes, params: MLKEMParameters) -> bytes:
     c1, c2 = c[:n], c[n:]
 
     u = [
-        _decompress_poly(_byte_decode(c1[32 * du * i:32 * du * (i + 1)], du), du)
+        _decompress_poly(_byte_decode(c1[32 * du * i : 32 * du * (i + 1)], du), du)
         for i in range(k)
     ]
     v = _decompress_poly(_byte_decode(c2, dv), dv)
-    s_hat = [_byte_decode(dk_pke[384 * i:384 * (i + 1)], 12) for i in range(k)]
+    s_hat = [_byte_decode(dk_pke[384 * i : 384 * (i + 1)], 12) for i in range(k)]
 
     u_hat = [_ntt(p) for p in u]
     w = _poly_sub(v, _intt(_vec_dot_ntt(s_hat, u_hat, k)))
@@ -311,10 +319,10 @@ def _encaps_internal(ek: bytes, m: bytes, params: MLKEMParameters) -> tuple:
 
 def _decaps_internal(dk: bytes, c: bytes, params: MLKEMParameters) -> bytes:
     k = params.k
-    dk_pke = dk[:384 * k]
-    ek_pke = dk[384 * k:768 * k + 32]
-    h = dk[768 * k + 32:768 * k + 64]
-    z = dk[768 * k + 64:]
+    dk_pke = dk[: 384 * k]
+    ek_pke = dk[384 * k : 768 * k + 32]
+    h = dk[768 * k + 32 : 768 * k + 64]
+    z = dk[768 * k + 64 :]
 
     m_prime = _k_pke_decrypt(dk_pke, c, params)
     k_prime, r_prime = _g(m_prime + h)
@@ -344,7 +352,9 @@ def encapsulate(public_key: bytes, parameters: MLKEMParameters) -> Encapsulation
     )
 
 
-def decapsulate(private_key: bytes, ciphertext: bytes, parameters: MLKEMParameters) -> bytes:
+def decapsulate(
+    private_key: bytes, ciphertext: bytes, parameters: MLKEMParameters
+) -> bytes:
     k = parameters.k
     expected_dk_size = 768 * k + 96
     expected_c_size = 32 * (parameters.du * k + parameters.dv)
@@ -357,8 +367,8 @@ def decapsulate(private_key: bytes, ciphertext: bytes, parameters: MLKEMParamete
             f"ciphertext must be {expected_c_size} bytes, got {len(ciphertext)}"
         )
 
-    ek_pke = private_key[384 * k:768 * k + 32]
-    h = private_key[768 * k + 32:768 * k + 64]
+    ek_pke = private_key[384 * k : 768 * k + 32]
+    h = private_key[768 * k + 32 : 768 * k + 64]
     if _h(ek_pke) != h:
         raise InvalidKeyError("decapsulation key failed its integrity check")
 

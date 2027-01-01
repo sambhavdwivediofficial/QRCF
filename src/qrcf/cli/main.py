@@ -20,7 +20,9 @@ from qrcf.cli.commands import (
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="qrcf", description="Quantum-Resilient Cryptographic Framework")
+    parser = argparse.ArgumentParser(
+        prog="qrcf", description="Quantum-Resilient Cryptographic Framework"
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     version_cmd.register(subparsers)

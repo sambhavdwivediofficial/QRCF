@@ -13,7 +13,10 @@ from qrcf.key_management import kdf, key_storage, password_protection, secure_ra
 def test_hmac_matches_stdlib(key_len, msg_len):
     key = os.urandom(key_len)
     message = os.urandom(msg_len)
-    assert kdf.hmac_sha3_256(key, message) == stdlib_hmac.new(key, message, hashlib.sha3_256).digest()
+    assert (
+        kdf.hmac_sha3_256(key, message)
+        == stdlib_hmac.new(key, message, hashlib.sha3_256).digest()
+    )
 
 
 @pytest.mark.parametrize("length", [16, 32, 64, 100])
@@ -60,7 +63,9 @@ def test_key_storage_password_roundtrip():
 
 def test_key_storage_wrong_password_rejected():
     key = secure_random.generate_key(32)
-    exported = key_storage.export_key_with_password(key, b"right password", iterations=1000)
+    exported = key_storage.export_key_with_password(
+        key, b"right password", iterations=1000
+    )
     with pytest.raises(AuthenticationError):
         key_storage.import_key_with_password(exported, b"wrong password")
 

@@ -29,7 +29,7 @@ def _key_expansion(key: bytes) -> tuple:
 
     w = [None] * total_words
     for i in range(nk):
-        w[i] = list(key[4 * i:4 * i + 4])
+        w[i] = list(key[4 * i : 4 * i + 4])
 
     for i in range(nk, total_words):
         temp = list(w[i - 1])
@@ -43,7 +43,7 @@ def _key_expansion(key: bytes) -> tuple:
     round_keys = []
     for round_index in range(nr + 1):
         flat = []
-        for word in w[4 * round_index:4 * round_index + 4]:
+        for word in w[4 * round_index : 4 * round_index + 4]:
             flat.extend(word)
         round_keys.append(flat)
     return round_keys, nr
@@ -64,7 +64,7 @@ def _shift_rows(state: list) -> list:
 def _mix_columns(state: list) -> list:
     new_state = [0] * 16
     for c in range(4):
-        new_state[4 * c:4 * c + 4] = mix_column(state[4 * c:4 * c + 4])
+        new_state[4 * c : 4 * c + 4] = mix_column(state[4 * c : 4 * c + 4])
     return new_state
 
 
@@ -114,10 +114,12 @@ def _ghash(h: bytes, aad: bytes, ciphertext: bytes) -> bytes:
     y = bytes(16)
     blocks = aad + _pad16(aad) + ciphertext + _pad16(ciphertext)
     for i in range(0, len(blocks), 16):
-        block = blocks[i:i + 16]
+        block = blocks[i : i + 16]
         y = bytes(a ^ b for a, b in zip(y, block))
         y = _gf128_mul(y, h)
-    length_block = (len(aad) * 8).to_bytes(8, "big") + (len(ciphertext) * 8).to_bytes(8, "big")
+    length_block = (len(aad) * 8).to_bytes(8, "big") + (len(ciphertext) * 8).to_bytes(
+        8, "big"
+    )
     y = bytes(a ^ b for a, b in zip(y, length_block))
     return _gf128_mul(y, h)
 
@@ -137,18 +139,20 @@ def _gctr(round_keys: list, nr: int, icb: bytes, data: bytes) -> bytes:
     full_blocks = len(data) // 16
     for i in range(full_blocks):
         keystream = _encrypt_block(counter_block, round_keys, nr)
-        block = data[i * 16:(i + 1) * 16]
+        block = data[i * 16 : (i + 1) * 16]
         output.extend(x ^ y for x, y in zip(block, keystream))
         counter_block = _inc32(counter_block)
     remainder = len(data) % 16
     if remainder:
         keystream = _encrypt_block(counter_block, round_keys, nr)
-        block = data[full_blocks * 16:]
+        block = data[full_blocks * 16 :]
         output.extend(x ^ y for x, y in zip(block, keystream))
     return bytes(output)
 
 
-def encrypt(key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes = b"") -> AEADCiphertext:
+def encrypt(
+    key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes = b""
+) -> AEADCiphertext:
     require_key_size(key, AES_256_KEY_SIZE)
     require_nonce_size(nonce, GCM_NONCE_SIZE)
     round_keys, nr = _key_expansion(key)
@@ -166,7 +170,13 @@ def encrypt(key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes =
     )
 
 
-def decrypt(key: bytes, nonce: bytes, ciphertext: bytes, tag: bytes, associated_data: bytes = b"") -> bytes:
+def decrypt(
+    key: bytes,
+    nonce: bytes,
+    ciphertext: bytes,
+    tag: bytes,
+    associated_data: bytes = b"",
+) -> bytes:
     require_key_size(key, AES_256_KEY_SIZE)
     require_nonce_size(nonce, GCM_NONCE_SIZE)
     round_keys, nr = _key_expansion(key)

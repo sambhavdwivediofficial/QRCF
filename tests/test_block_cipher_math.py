@@ -28,7 +28,9 @@ REFERENCE_SBOX_ROWS = [
     "e1 f8 98 11 69 d9 8e 94 9b 1e 87 e9 ce 55 28 df",
     "8c a1 89 0d bf e6 42 68 41 99 2d 0f b0 54 bb 16",
 ]
-REFERENCE_SBOX = tuple(int(byte, 16) for row in REFERENCE_SBOX_ROWS for byte in row.split())
+REFERENCE_SBOX = tuple(
+    int(byte, 16) for row in REFERENCE_SBOX_ROWS for byte in row.split()
+)
 
 
 def test_gf_mul_identity_and_zero():
@@ -58,7 +60,22 @@ def test_inverse_sbox_undoes_sbox():
 
 
 def test_rcon_matches_known_values():
-    expected = (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36, 0x6C, 0xD8, 0xAB, 0x4D)
+    expected = (
+        0x01,
+        0x02,
+        0x04,
+        0x08,
+        0x10,
+        0x20,
+        0x40,
+        0x80,
+        0x1B,
+        0x36,
+        0x6C,
+        0xD8,
+        0xAB,
+        0x4D,
+    )
     assert build_rcon(14) == expected
 
 

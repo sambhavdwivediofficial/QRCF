@@ -9,10 +9,15 @@ from qrcf.symmetric import aes_gcm
 
 
 @pytest.mark.parametrize("algorithm", [ALG_AES_256_GCM, ALG_CHACHA20_POLY1305])
-@pytest.mark.parametrize("plaintext", ["", "hello world", "a" * 1000, "unicode: नमस्ते 🔐", "line1\nline2\ttab"])
+@pytest.mark.parametrize(
+    "plaintext",
+    ["", "hello world", "a" * 1000, "unicode: नमस्ते 🔐", "line1\nline2\ttab"],
+)
 def test_text_roundtrip(algorithm, plaintext):
     key = os.urandom(32)
-    blob = text_cipher.encrypt_text(plaintext, key, algorithm=algorithm, associated_data=b"ctx")
+    blob = text_cipher.encrypt_text(
+        plaintext, key, algorithm=algorithm, associated_data=b"ctx"
+    )
     assert text_cipher.decrypt_text(blob, key) == plaintext
 
 
@@ -80,6 +85,12 @@ def test_try_decrypt_non_throwing_wrapper():
     key = os.urandom(32)
     nonce = os.urandom(12)
     result = aes_gcm.encrypt(key, nonce, b"data")
-    assert tamper_detection.try_decrypt(aes_gcm, key, nonce, result.ciphertext, result.tag) == b"data"
+    assert (
+        tamper_detection.try_decrypt(aes_gcm, key, nonce, result.ciphertext, result.tag)
+        == b"data"
+    )
     bad_tag = bytes([result.tag[0] ^ 1]) + result.tag[1:]
-    assert tamper_detection.try_decrypt(aes_gcm, key, nonce, result.ciphertext, bad_tag) is None
+    assert (
+        tamper_detection.try_decrypt(aes_gcm, key, nonce, result.ciphertext, bad_tag)
+        is None
+    )

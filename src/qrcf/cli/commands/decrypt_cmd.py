@@ -12,6 +12,10 @@ def _run(args) -> None:
 
 def register(subparsers) -> None:
     parser = subparsers.add_parser("decrypt", help="Decrypt a text message")
-    parser.add_argument("--key", required=True, help="Base64-encoded key, as produced by 'qrcf keygen'")
-    parser.add_argument("--blob", required=True, help="Encrypted blob produced by 'qrcf encrypt'")
+    parser.add_argument(
+        "--key", required=True, help="Base64-encoded key, as produced by 'qrcf keygen'"
+    )
+    parser.add_argument(
+        "--blob", required=True, help="Encrypted blob produced by 'qrcf encrypt'"
+    )
     parser.set_defaults(handler=_run)

@@ -30,7 +30,7 @@ def import_key(data: str) -> bytes:
     except Exception as exc:
         raise EncodingError("not valid QRCF key data") from exc
     header_len = len(_MAGIC) + 1
-    if not payload.startswith(_MAGIC) or payload[len(_MAGIC):header_len] != _TAG_RAW:
+    if not payload.startswith(_MAGIC) or payload[len(_MAGIC) : header_len] != _TAG_RAW:
         raise EncodingError("not a raw QRCF key export")
     return payload[header_len:]
 
@@ -40,7 +40,9 @@ def export_key_with_password(
 ) -> str:
     salt = generate_salt(_SALT_SIZE)
     nonce = generate_nonce(_NONCE_SIZE)
-    wrapping_key = derive_key_from_password(password, salt, iterations, _WRAPPING_KEY_SIZE)
+    wrapping_key = derive_key_from_password(
+        password, salt, iterations, _WRAPPING_KEY_SIZE
+    )
     wrapped = aes_gcm.encrypt(wrapping_key, nonce, key)
     payload = (
         _MAGIC
@@ -61,21 +63,26 @@ def import_key_with_password(data: str, password: bytes) -> bytes:
         raise EncodingError("not valid QRCF key data") from exc
 
     header_len = len(_MAGIC) + 1
-    if not payload.startswith(_MAGIC) or payload[len(_MAGIC):header_len] != _TAG_PASSWORD:
+    if (
+        not payload.startswith(_MAGIC)
+        or payload[len(_MAGIC) : header_len] != _TAG_PASSWORD
+    ):
         raise EncodingError("not a password-protected QRCF key export")
 
     offset = header_len
-    salt = payload[offset:offset + _SALT_SIZE]
+    salt = payload[offset : offset + _SALT_SIZE]
     offset += _SALT_SIZE
-    iterations = int.from_bytes(payload[offset:offset + 4], "big")
+    iterations = int.from_bytes(payload[offset : offset + 4], "big")
     offset += 4
-    nonce = payload[offset:offset + _NONCE_SIZE]
+    nonce = payload[offset : offset + _NONCE_SIZE]
     offset += _NONCE_SIZE
-    tag = payload[offset:offset + _TAG_SIZE]
+    tag = payload[offset : offset + _TAG_SIZE]
     offset += _TAG_SIZE
     ciphertext = payload[offset:]
 
-    wrapping_key = derive_key_from_password(password, salt, iterations, _WRAPPING_KEY_SIZE)
+    wrapping_key = derive_key_from_password(
+        password, salt, iterations, _WRAPPING_KEY_SIZE
+    )
     try:
         return aes_gcm.decrypt(wrapping_key, nonce, ciphertext, tag)
     except AuthenticationError as exc:

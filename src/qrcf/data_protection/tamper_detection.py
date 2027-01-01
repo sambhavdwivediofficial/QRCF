@@ -13,7 +13,14 @@ def verify_tamper_evident_tag(data: bytes, key: bytes, tag: bytes) -> bool:
     return constant_time_equal(compute_tamper_evident_tag(data, key), tag)
 
 
-def try_decrypt(cipher_module, key: bytes, nonce: bytes, ciphertext: bytes, tag: bytes, associated_data: bytes = b""):
+def try_decrypt(
+    cipher_module,
+    key: bytes,
+    nonce: bytes,
+    ciphertext: bytes,
+    tag: bytes,
+    associated_data: bytes = b"",
+):
     try:
         return cipher_module.decrypt(key, nonce, ciphertext, tag, associated_data)
     except AuthenticationError:

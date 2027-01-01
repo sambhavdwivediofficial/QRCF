@@ -17,11 +17,17 @@ def keygen(parameters: ResearchCipherParameters) -> KeyPair:
     seed_a = generate_key(32)
     a = sample_uniform_poly(seed_a, b"A", parameters.degree, parameters.modulus)
 
-    s = sample_small_poly(generate_key(32), b"S", parameters.degree, parameters.modulus, parameters.eta)
-    e = sample_small_poly(generate_key(32), b"E", parameters.degree, parameters.modulus, parameters.eta)
+    s = sample_small_poly(
+        generate_key(32), b"S", parameters.degree, parameters.modulus, parameters.eta
+    )
+    e = sample_small_poly(
+        generate_key(32), b"E", parameters.degree, parameters.modulus, parameters.eta
+    )
 
     b = ring.add(ring.ntt_mul(a, s), e)
 
     public_key = seed_a + encode_poly(b)
     private_key = encode_poly(s)
-    return KeyPair(algorithm=parameters.name, public_key=public_key, private_key=private_key)
+    return KeyPair(
+        algorithm=parameters.name, public_key=public_key, private_key=private_key
+    )

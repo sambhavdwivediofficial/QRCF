@@ -20,7 +20,8 @@ def measure_timing_variance(func, trials: int = 200) -> dict:
         "stdev_seconds": statistics.stdev(durations),
         "min_seconds": min(durations),
         "max_seconds": max(durations),
-        "coefficient_of_variation": statistics.stdev(durations) / statistics.mean(durations)
+        "coefficient_of_variation": statistics.stdev(durations)
+        / statistics.mean(durations)
         if statistics.mean(durations) > 0
         else float("inf"),
     }

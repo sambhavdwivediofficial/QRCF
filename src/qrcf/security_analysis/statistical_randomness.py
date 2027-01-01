@@ -39,7 +39,9 @@ def runs_test(data: bytes) -> float:
 
 def byte_chi_square_statistic(data: bytes) -> float:
     if len(data) < 256:
-        raise InvalidParameterError("at least 256 bytes are required for a meaningful chi-square test")
+        raise InvalidParameterError(
+            "at least 256 bytes are required for a meaningful chi-square test"
+        )
     observed = [0] * 256
     for b in data:
         observed[b] += 1

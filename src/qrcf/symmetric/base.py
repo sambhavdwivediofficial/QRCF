@@ -10,7 +10,9 @@ def require_key_size(key: bytes, expected_size: int) -> None:
 
 def require_nonce_size(nonce: bytes, expected_size: int) -> None:
     if len(nonce) != expected_size:
-        raise InvalidParameterError(f"nonce must be {expected_size} bytes, got {len(nonce)}")
+        raise InvalidParameterError(
+            f"nonce must be {expected_size} bytes, got {len(nonce)}"
+        )
 
 
 def constant_time_equal(a: bytes, b: bytes) -> bool:

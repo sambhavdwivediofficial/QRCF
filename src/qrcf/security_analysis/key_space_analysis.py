@@ -15,4 +15,6 @@ def key_space_bits(key_size_bytes: int) -> int:
 def nonce_reuse_probability(nonce_size_bytes: int, number_of_messages: int) -> float:
     if nonce_size_bytes < 1:
         raise InvalidParameterError("nonce_size_bytes must be at least 1")
-    return birthday_bound_collision_probability(nonce_size_bytes * 8, number_of_messages)
+    return birthday_bound_collision_probability(
+        nonce_size_bytes * 8, number_of_messages
+    )

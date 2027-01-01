@@ -17,7 +17,9 @@ def _select_cipher(algorithm: str):
     try:
         return _CIPHER_MODULES[algorithm]
     except KeyError as exc:
-        raise UnsupportedAlgorithmError(f"unsupported symmetric algorithm: {algorithm}") from exc
+        raise UnsupportedAlgorithmError(
+            f"unsupported symmetric algorithm: {algorithm}"
+        ) from exc
 
 
 def encrypt_text(
@@ -57,13 +59,13 @@ def decrypt_text(blob: str, key: bytes) -> str:
     if algorithm is None:
         raise UnsupportedAlgorithmError(f"unknown algorithm byte: {algo_byte}")
 
-    nonce = payload[offset:offset + 12]
+    nonce = payload[offset : offset + 12]
     offset += 12
-    tag = payload[offset:offset + 16]
+    tag = payload[offset : offset + 16]
     offset += 16
-    aad_len = int.from_bytes(payload[offset:offset + 4], "big")
+    aad_len = int.from_bytes(payload[offset : offset + 4], "big")
     offset += 4
-    associated_data = payload[offset:offset + aad_len]
+    associated_data = payload[offset : offset + aad_len]
     offset += aad_len
     ciphertext = payload[offset:]
 

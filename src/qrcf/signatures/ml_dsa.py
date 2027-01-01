@@ -153,7 +153,7 @@ class _XofStream:
         while self._pos + n > len(self._buffer):
             self._length *= 2
             self._buffer = self._xof_func(self._seed, self._length)
-        result = self._buffer[self._pos:self._pos + n]
+        result = self._buffer[self._pos : self._pos + n]
         self._pos += n
         return result
 
@@ -314,16 +314,18 @@ def _unpack_h(h_bytes: bytes, k: int, omega: int) -> list:
             raise InvalidParameterError("hint offsets are not monotonically increasing")
     if offsets[-1] > omega:
         raise InvalidParameterError("accumulated hint offsets exceed omega")
-    if any(b != 0 for b in h_bytes[offsets[-1]:omega]):
+    if any(b != 0 for b in h_bytes[offsets[-1] : omega]):
         raise InvalidParameterError("hint padding region is not all zero")
 
     vectors = []
     for i in range(k):
-        positions = list(h_bytes[offsets[i]:offsets[i + 1]])
+        positions = list(h_bytes[offsets[i] : offsets[i + 1]])
         coeffs = [0] * 256
         for idx, pos in enumerate(positions):
             if idx > 0 and pos <= positions[idx - 1]:
-                raise InvalidParameterError("hint positions are not strictly increasing")
+                raise InvalidParameterError(
+                    "hint positions are not strictly increasing"
+                )
             coeffs[pos] = 1
         vectors.append(coeffs)
     return vectors
@@ -392,11 +394,13 @@ def _pack_pk(rho: bytes, t1: list) -> bytes:
 def _unpack_pk(pk: bytes, k: int) -> tuple:
     rho = pk[:32]
     t1_bytes = pk[32:]
-    t1 = [_unpack_t1(t1_bytes[320 * i:320 * (i + 1)]) for i in range(k)]
+    t1 = [_unpack_t1(t1_bytes[320 * i : 320 * (i + 1)]) for i in range(k)]
     return rho, t1
 
 
-def _pack_sk(rho: bytes, key: bytes, tr: bytes, s1: list, s2: list, t0: list, eta: int) -> bytes:
+def _pack_sk(
+    rho: bytes, key: bytes, tr: bytes, s1: list, s2: list, t0: list, eta: int
+) -> bytes:
     s1_bytes = b"".join(_pack_s(p, eta) for p in s1)
     s2_bytes = b"".join(_pack_s(p, eta) for p in s2)
     t0_bytes = b"".join(_pack_t0(p) for p in t0)
@@ -413,12 +417,12 @@ def _unpack_sk(sk: bytes, k: int, l: int, eta: int) -> tuple:
     rho, key, tr = seed_bytes[:32], seed_bytes[32:64], seed_bytes[64:128]
 
     s1_bytes = vec_bytes[:s1_len]
-    s2_bytes = vec_bytes[s1_len:s1_len + s2_len]
+    s2_bytes = vec_bytes[s1_len : s1_len + s2_len]
     t0_bytes = vec_bytes[-t0_len:]
 
-    s1 = [_unpack_s(s1_bytes[s_bytes * i:s_bytes * (i + 1)], eta) for i in range(l)]
-    s2 = [_unpack_s(s2_bytes[s_bytes * i:s_bytes * (i + 1)], eta) for i in range(k)]
-    t0 = [_unpack_t0(t0_bytes[416 * i:416 * (i + 1)]) for i in range(k)]
+    s1 = [_unpack_s(s1_bytes[s_bytes * i : s_bytes * (i + 1)], eta) for i in range(l)]
+    s2 = [_unpack_s(s2_bytes[s_bytes * i : s_bytes * (i + 1)], eta) for i in range(k)]
+    t0 = [_unpack_t0(t0_bytes[416 * i : 416 * (i + 1)]) for i in range(k)]
 
     return rho, key, tr, s1, s2, t0
 
@@ -429,11 +433,11 @@ def _pack_sig(c_tilde: bytes, z: list, h: list, gamma_1: int, omega: int) -> byt
 
 def _unpack_sig(sig: bytes, params: MLDSAParameters) -> tuple:
     s_bytes = 18 if params.gamma_1 == (1 << 17) else 20
-    c_tilde = sig[:params.c_tilde_bytes]
-    z_bytes = sig[params.c_tilde_bytes:-(params.k + params.omega)]
-    h_bytes = sig[-(params.k + params.omega):]
+    c_tilde = sig[: params.c_tilde_bytes]
+    z_bytes = sig[params.c_tilde_bytes : -(params.k + params.omega)]
+    h_bytes = sig[-(params.k + params.omega) :]
     z = [
-        _unpack_z(z_bytes[32 * s_bytes * i:32 * s_bytes * (i + 1)], params.gamma_1)
+        _unpack_z(z_bytes[32 * s_bytes * i : 32 * s_bytes * (i + 1)], params.gamma_1)
         for i in range(params.l)
     ]
     h = _unpack_h(h_bytes, params.k, params.omega)
@@ -492,7 +496,9 @@ def _sign_internal(sk: bytes, m: bytes, rnd: bytes, params: MLDSAParameters) -> 
         c_hat = _ntt(c)
 
         c_s1 = [_intt(_poly_mul_ntt(s1_hat[i], c_hat)) for i in range(l)]
-        z = [[_reduce_mod_pm(a + b, _Q) for a, b in zip(y[i], c_s1[i])] for i in range(l)]
+        z = [
+            [_reduce_mod_pm(a + b, _Q) for a, b in zip(y[i], c_s1[i])] for i in range(l)
+        ]
         if _vec_check_norm_bound(z, params.gamma_1 - params.beta):
             continue
 
@@ -541,11 +547,14 @@ def _verify_internal(pk: bytes, m: bytes, sig: bytes, params: MLDSAParameters) -
     t1_hat = [_ntt(p) for p in t1_scaled]
 
     az = _mat_vec_mul_ntt(matrix, z_hat, k, l)
-    az_minus_ct1 = [_intt(_poly_sub(az[i], _poly_mul_ntt(t1_hat[i], c_hat))) for i in range(k)]
+    az_minus_ct1 = [
+        _intt(_poly_sub(az[i], _poly_mul_ntt(t1_hat[i], c_hat))) for i in range(k)
+    ]
 
     alpha = params.gamma_2 * 2
     w_prime = [
-        [_use_hint(h[i][j], az_minus_ct1[i][j], alpha) for j in range(256)] for i in range(k)
+        [_use_hint(h[i][j], az_minus_ct1[i][j], alpha) for j in range(256)]
+        for i in range(k)
     ]
     w_prime_bytes = b"".join(_pack_w(p, params.gamma_2) for p in w_prime)
     return c_tilde == _h(mu + w_prime_bytes, params.c_tilde_bytes)
@@ -563,7 +572,12 @@ def keygen(parameters: MLDSAParameters) -> KeyPair:
     return KeyPair(algorithm=parameters.name, public_key=pk, private_key=sk)
 
 
-def sign(private_key: bytes, message: bytes, parameters: MLDSAParameters, context: bytes = b"") -> Signature:
+def sign(
+    private_key: bytes,
+    message: bytes,
+    parameters: MLDSAParameters,
+    context: bytes = b"",
+) -> Signature:
     if len(private_key) != _sk_size(parameters):
         raise InvalidKeyError(
             f"private key must be {_sk_size(parameters)} bytes, got {len(private_key)}"
@@ -575,7 +589,11 @@ def sign(private_key: bytes, message: bytes, parameters: MLDSAParameters, contex
 
 
 def verify(
-    public_key: bytes, message: bytes, signature: bytes, parameters: MLDSAParameters, context: bytes = b""
+    public_key: bytes,
+    message: bytes,
+    signature: bytes,
+    parameters: MLDSAParameters,
+    context: bytes = b"",
 ) -> bool:
     if len(public_key) != _pk_size(parameters):
         raise InvalidKeyError(
@@ -603,5 +621,9 @@ class MLDSA(DigitalSignatureAlgorithm):
 
 
 ML_DSA_44 = MLDSA(MLDSAParameters("ML-DSA-44", 4, 4, 2, 39, 78, 1 << 17, 95232, 80, 32))
-ML_DSA_65 = MLDSA(MLDSAParameters("ML-DSA-65", 6, 5, 4, 49, 196, 1 << 19, 261888, 55, 48))
-ML_DSA_87 = MLDSA(MLDSAParameters("ML-DSA-87", 8, 7, 2, 60, 120, 1 << 19, 261888, 75, 64))
+ML_DSA_65 = MLDSA(
+    MLDSAParameters("ML-DSA-65", 6, 5, 4, 49, 196, 1 << 19, 261888, 55, 48)
+)
+ML_DSA_87 = MLDSA(
+    MLDSAParameters("ML-DSA-87", 8, 7, 2, 60, 120, 1 << 19, 261888, 75, 64)
+)

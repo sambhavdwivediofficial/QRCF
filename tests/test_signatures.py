@@ -17,7 +17,9 @@ def test_sign_verify_roundtrip(scheme):
 def test_wrong_message_rejected(scheme):
     keypair = scheme.keygen()
     signature = scheme.sign(keypair.private_key, b"hello ML-DSA")
-    assert not scheme.verify(keypair.public_key, b"different message", signature.signature)
+    assert not scheme.verify(
+        keypair.public_key, b"different message", signature.signature
+    )
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)

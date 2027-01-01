@@ -3,12 +3,14 @@ from __future__ import annotations
 from qrcf.core.exceptions import InvalidParameterError
 
 
-def birthday_bound_collision_probability(output_size_bits: int, number_of_samples: int) -> float:
+def birthday_bound_collision_probability(
+    output_size_bits: int, number_of_samples: int
+) -> float:
     if output_size_bits < 1:
         raise InvalidParameterError("output_size_bits must be at least 1")
     if number_of_samples < 0:
         raise InvalidParameterError("number_of_samples must not be negative")
-    space = 2 ** output_size_bits
+    space = 2**output_size_bits
     if number_of_samples > space:
         return 1.0
     probability_no_collision = 1.0

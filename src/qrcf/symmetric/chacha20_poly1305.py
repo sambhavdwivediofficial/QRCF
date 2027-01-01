@@ -37,8 +37,8 @@ def _quarter_round(state: list, a: int, b: int, c: int, d: int) -> None:
 
 
 def _init_state(key: bytes, counter: int, nonce: bytes) -> list:
-    key_words = [int.from_bytes(key[i * 4:i * 4 + 4], "little") for i in range(8)]
-    nonce_words = [int.from_bytes(nonce[i * 4:i * 4 + 4], "little") for i in range(3)]
+    key_words = [int.from_bytes(key[i * 4 : i * 4 + 4], "little") for i in range(8)]
+    nonce_words = [int.from_bytes(nonce[i * 4 : i * 4 + 4], "little") for i in range(3)]
     return list(_CONSTANTS) + key_words + [counter] + nonce_words
 
 
@@ -63,7 +63,7 @@ def _chacha20(key: bytes, counter: int, nonce: bytes, data: bytes) -> bytes:
     block_counter = counter
     for i in range(0, len(data), 64):
         keystream = _block(key, block_counter, nonce)
-        chunk = data[i:i + 64]
+        chunk = data[i : i + 64]
         output.extend(x ^ y for x, y in zip(chunk, keystream))
         block_counter = (block_counter + 1) & _MASK32
     return bytes(output)
@@ -78,7 +78,7 @@ def _poly1305_mac(key: bytes, message: bytes) -> bytes:
     s = int.from_bytes(key[16:32], "little")
     acc = 0
     for i in range(0, len(message), 16):
-        block = message[i:i + 16]
+        block = message[i : i + 16]
         n = int.from_bytes(block, "little") + (1 << (8 * len(block)))
         acc = (acc + n) * r % _POLY1305_PRIME
     acc = (acc + s) % (1 << 128)
@@ -107,7 +107,9 @@ def _mac_data(associated_data: bytes, ciphertext: bytes) -> bytes:
     )
 
 
-def encrypt(key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes = b"") -> AEADCiphertext:
+def encrypt(
+    key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes = b""
+) -> AEADCiphertext:
     require_key_size(key, CHACHA20_KEY_SIZE)
     require_nonce_size(nonce, CHACHA20_NONCE_SIZE)
     otk = _poly1305_key_gen(key, nonce)
@@ -122,7 +124,13 @@ def encrypt(key: bytes, nonce: bytes, plaintext: bytes, associated_data: bytes =
     )
 
 
-def decrypt(key: bytes, nonce: bytes, ciphertext: bytes, tag: bytes, associated_data: bytes = b"") -> bytes:
+def decrypt(
+    key: bytes,
+    nonce: bytes,
+    ciphertext: bytes,
+    tag: bytes,
+    associated_data: bytes = b"",
+) -> bytes:
     require_key_size(key, CHACHA20_KEY_SIZE)
     require_nonce_size(nonce, CHACHA20_NONCE_SIZE)
     otk = _poly1305_key_gen(key, nonce)

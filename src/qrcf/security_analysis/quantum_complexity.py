@@ -8,7 +8,9 @@ def grover_adjusted_security_bits(classical_key_size_bits: int) -> int:
 def report_quantum_security(classical_key_size_bits: int) -> dict:
     return {
         "classical_security_bits": classical_key_size_bits,
-        "grover_adjusted_security_bits": grover_adjusted_security_bits(classical_key_size_bits),
+        "grover_adjusted_security_bits": grover_adjusted_security_bits(
+            classical_key_size_bits
+        ),
         "basis": "theoretical estimate from Grover's algorithm's quadratic speedup over classical search; not an actual quantum computation",
     }
 

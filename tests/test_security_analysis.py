@@ -56,7 +56,7 @@ def test_brute_force_keyspace_size():
 
 
 def test_collision_birthday_bound_matches_theory():
-    n = round(math.sqrt(2 ** 32))
+    n = round(math.sqrt(2**32))
     p = collision_analysis.birthday_bound_collision_probability(32, n)
     assert abs(p - 0.3935) < 0.01
 
@@ -70,7 +70,9 @@ def test_known_plaintext_correlation_near_half_for_aead():
     nonce = os.urandom(12)
     plaintext = os.urandom(64)
     ciphertext = aes_gcm.encrypt(key, nonce, plaintext).ciphertext
-    correlation = known_plaintext_attack.plaintext_ciphertext_bit_agreement(plaintext, ciphertext)
+    correlation = known_plaintext_attack.plaintext_ciphertext_bit_agreement(
+        plaintext, ciphertext
+    )
     assert 0.4 < correlation < 0.6
 
 
@@ -97,7 +99,9 @@ def test_chosen_ciphertext_malleability_resistant():
         except Exception:
             return None
 
-    assert chosen_ciphertext_attack.ciphertext_malleability_resistant(decrypt_fn, result.ciphertext)
+    assert chosen_ciphertext_attack.ciphertext_malleability_resistant(
+        decrypt_fn, result.ciphertext
+    )
 
 
 def test_side_channel_timing_variance_reports_expected_keys():

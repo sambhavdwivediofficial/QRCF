@@ -35,7 +35,9 @@ def _find_primitive_2n_root(degree: int, modulus: int) -> int:
     order = modulus - 1
     two_n = 2 * degree
     if order % two_n != 0:
-        raise InvalidParameterError("modulus does not support a full NTT at this degree")
+        raise InvalidParameterError(
+            "modulus does not support a full NTT at this degree"
+        )
     primitive_root = _find_primitive_root(modulus)
     return pow(primitive_root, order // two_n, modulus)
 

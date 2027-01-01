@@ -8,5 +8,7 @@ def _run(args) -> None:
 
 
 def register(subparsers) -> None:
-    parser = subparsers.add_parser("version", help="Show QRCF version and environment information")
+    parser = subparsers.add_parser(
+        "version", help="Show QRCF version and environment information"
+    )
     parser.set_defaults(handler=_run)

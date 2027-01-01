@@ -42,7 +42,12 @@ def register(subparsers) -> None:
     parser.add_argument(
         "--algorithm",
         required=True,
-        choices=["symmetric", *_KEM_SCHEMES.keys(), *_SIGNATURE_SCHEMES.keys(), "research-cipher"],
+        choices=[
+            "symmetric",
+            *_KEM_SCHEMES.keys(),
+            *_SIGNATURE_SCHEMES.keys(),
+            "research-cipher",
+        ],
         help="Which algorithm to generate a key for",
     )
     parser.set_defaults(handler=_run)

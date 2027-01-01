@@ -25,7 +25,9 @@ def sample_uniform_poly(seed: bytes, domain: bytes, degree: int, modulus: int) -
     return coeffs
 
 
-def sample_small_poly(seed: bytes, domain: bytes, degree: int, modulus: int, eta: int) -> list:
+def sample_small_poly(
+    seed: bytes, domain: bytes, degree: int, modulus: int, eta: int
+) -> list:
     stream = shake256(seed + domain, degree * eta // 2 + 8)
     acc = int.from_bytes(stream, "little")
     mask1 = (1 << eta) - 1
@@ -74,4 +76,4 @@ def encode_poly(poly: list) -> bytes:
 
 
 def decode_poly(data: bytes, degree: int) -> list:
-    return [int.from_bytes(data[2 * i:2 * i + 2], "little") for i in range(degree)]
+    return [int.from_bytes(data[2 * i : 2 * i + 2], "little") for i in range(degree)]

@@ -20,7 +20,13 @@ def _run(args) -> None:
 
 def register(subparsers) -> None:
     parser = subparsers.add_parser("decapsulate", help="Perform ML-KEM decapsulation")
-    parser.add_argument("--algorithm", choices=list(_SCHEMES.keys()), default="ml-kem-768")
-    parser.add_argument("--private-key", required=True, help="Base64-encoded decapsulation key")
-    parser.add_argument("--ciphertext", required=True, help="Base64-encoded KEM ciphertext")
+    parser.add_argument(
+        "--algorithm", choices=list(_SCHEMES.keys()), default="ml-kem-768"
+    )
+    parser.add_argument(
+        "--private-key", required=True, help="Base64-encoded decapsulation key"
+    )
+    parser.add_argument(
+        "--ciphertext", required=True, help="Base64-encoded KEM ciphertext"
+    )
     parser.set_defaults(handler=_run)

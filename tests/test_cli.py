@@ -46,13 +46,23 @@ def test_ml_kem_encapsulate_decapsulate_roundtrip():
     public_key = lines[0].split(": ")[1]
     private_key = lines[1].split(": ")[1]
 
-    out2 = _run(["encapsulate", "--algorithm", "ml-kem-768", "--public-key", public_key])
+    out2 = _run(
+        ["encapsulate", "--algorithm", "ml-kem-768", "--public-key", public_key]
+    )
     lines2 = out2.strip().splitlines()
     ciphertext = lines2[0].split(": ")[1]
     shared_secret = lines2[1].split(": ")[1]
 
     out3 = _run(
-        ["decapsulate", "--algorithm", "ml-kem-768", "--private-key", private_key, "--ciphertext", ciphertext]
+        [
+            "decapsulate",
+            "--algorithm",
+            "ml-kem-768",
+            "--private-key",
+            private_key,
+            "--ciphertext",
+            ciphertext,
+        ]
     )
     recovered_secret = out3.strip().split(": ")[1]
     assert recovered_secret == shared_secret
@@ -64,11 +74,31 @@ def test_ml_dsa_sign_verify_roundtrip():
     public_key = lines[0].split(": ")[1]
     private_key = lines[1].split(": ")[1]
 
-    out2 = _run(["sign", "--algorithm", "ml-dsa-65", "--private-key", private_key, "--message", "hello cli"])
+    out2 = _run(
+        [
+            "sign",
+            "--algorithm",
+            "ml-dsa-65",
+            "--private-key",
+            private_key,
+            "--message",
+            "hello cli",
+        ]
+    )
     signature = out2.strip().split(": ")[1]
 
     out3 = _run(
-        ["verify", "--algorithm", "ml-dsa-65", "--public-key", public_key, "--message", "hello cli", "--signature", signature]
+        [
+            "verify",
+            "--algorithm",
+            "ml-dsa-65",
+            "--public-key",
+            public_key,
+            "--message",
+            "hello cli",
+            "--signature",
+            signature,
+        ]
     )
     assert out3.strip() == "valid: True"
 
@@ -79,11 +109,31 @@ def test_ml_dsa_verify_rejects_tampered_message():
     public_key = lines[0].split(": ")[1]
     private_key = lines[1].split(": ")[1]
 
-    out2 = _run(["sign", "--algorithm", "ml-dsa-65", "--private-key", private_key, "--message", "hello cli"])
+    out2 = _run(
+        [
+            "sign",
+            "--algorithm",
+            "ml-dsa-65",
+            "--private-key",
+            private_key,
+            "--message",
+            "hello cli",
+        ]
+    )
     signature = out2.strip().split(": ")[1]
 
     out3 = _run(
-        ["verify", "--algorithm", "ml-dsa-65", "--public-key", public_key, "--message", "tampered", "--signature", signature]
+        [
+            "verify",
+            "--algorithm",
+            "ml-dsa-65",
+            "--public-key",
+            public_key,
+            "--message",
+            "tampered",
+            "--signature",
+            signature,
+        ]
     )
     assert out3.strip() == "valid: False"
 

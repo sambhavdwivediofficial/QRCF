@@ -11,7 +11,9 @@ from qrcf.security_analysis.statistical_randomness import (
 
 def _run(args) -> None:
     data = os.urandom(args.sample_size)
-    print(f"Sample size: {args.sample_size} bytes (from the operating system's secure random source)")
+    print(
+        f"Sample size: {args.sample_size} bytes (from the operating system's secure random source)"
+    )
     print(f"Monobit frequency test p-value: {monobit_frequency_test(data):.6f}")
     print(f"Runs test p-value: {runs_test(data):.6f}")
     print(f"Byte chi-square statistic: {byte_chi_square_statistic(data):.4f}")
@@ -19,6 +21,13 @@ def _run(args) -> None:
 
 
 def register(subparsers) -> None:
-    parser = subparsers.add_parser("analyze", help="Run basic statistical randomness tests on a data sample")
-    parser.add_argument("--sample-size", type=int, default=100_000, help="Number of random bytes to test")
+    parser = subparsers.add_parser(
+        "analyze", help="Run basic statistical randomness tests on a data sample"
+    )
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=100_000,
+        help="Number of random bytes to test",
+    )
     parser.set_defaults(handler=_run)

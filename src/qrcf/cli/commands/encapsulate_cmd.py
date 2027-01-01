@@ -20,6 +20,10 @@ def _run(args) -> None:
 
 def register(subparsers) -> None:
     parser = subparsers.add_parser("encapsulate", help="Perform ML-KEM encapsulation")
-    parser.add_argument("--algorithm", choices=list(_SCHEMES.keys()), default="ml-kem-768")
-    parser.add_argument("--public-key", required=True, help="Base64-encoded encapsulation key")
+    parser.add_argument(
+        "--algorithm", choices=list(_SCHEMES.keys()), default="ml-kem-768"
+    )
+    parser.add_argument(
+        "--public-key", required=True, help="Base64-encoded encapsulation key"
+    )
     parser.set_defaults(handler=_run)

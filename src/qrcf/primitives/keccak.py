@@ -64,7 +64,7 @@ def _bytes_to_lanes(data: bytes) -> list:
     for x in range(5):
         for y in range(5):
             offset = 8 * (x + 5 * y)
-            lanes[x][y] = int.from_bytes(data[offset:offset + 8], "little")
+            lanes[x][y] = int.from_bytes(data[offset : offset + 8], "little")
     return lanes
 
 
@@ -73,7 +73,7 @@ def _lanes_to_bytes(lanes: list) -> bytes:
     for x in range(5):
         for y in range(5):
             offset = 8 * (x + 5 * y)
-            out[offset:offset + 8] = lanes[x][y].to_bytes(8, "little")
+            out[offset : offset + 8] = lanes[x][y].to_bytes(8, "little")
     return bytes(out)
 
 
@@ -115,14 +115,16 @@ def _pad10_star_1(message: bytes, rate_bytes: int, domain_suffix: int) -> bytes:
     return bytes(padded)
 
 
-def _sponge(message: bytes, rate_bytes: int, domain_suffix: int, output_length: int) -> bytes:
+def _sponge(
+    message: bytes, rate_bytes: int, domain_suffix: int, output_length: int
+) -> bytes:
     if output_length < 0:
         raise InvalidParameterError("output_length must not be negative")
     state = bytes(KECCAK_STATE_SIZE_BYTES)
     padded = _pad10_star_1(message, rate_bytes, domain_suffix)
     for offset in range(0, len(padded), rate_bytes):
-        block = padded[offset:offset + rate_bytes]
-        absorbed = bytes(a ^ b for a, b in zip(state, block)) + state[len(block):]
+        block = padded[offset : offset + rate_bytes]
+        absorbed = bytes(a ^ b for a, b in zip(state, block)) + state[len(block) :]
         state = _keccak_f1600(absorbed)
     output = bytearray()
     while len(output) < output_length:

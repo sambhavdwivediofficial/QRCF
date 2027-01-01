@@ -9,7 +9,19 @@ def _random_poly(n, q):
     return [random.randrange(q) for _ in range(n)]
 
 
-@pytest.mark.parametrize("n,q", [(4, 17), (8, 17), (16, 97), (32, 193), (64, 257), (128, 257), (256, 7681), (256, 12289)])
+@pytest.mark.parametrize(
+    "n,q",
+    [
+        (4, 17),
+        (8, 17),
+        (16, 97),
+        (32, 193),
+        (64, 257),
+        (128, 257),
+        (256, 7681),
+        (256, 12289),
+    ],
+)
 def test_ntt_roundtrip(n, q):
     ring = PolynomialRing(n, q)
     for _ in range(5):
@@ -17,7 +29,19 @@ def test_ntt_roundtrip(n, q):
         assert ring.intt(ring.ntt(a)) == a
 
 
-@pytest.mark.parametrize("n,q", [(4, 17), (8, 17), (16, 97), (32, 193), (64, 257), (128, 257), (256, 7681), (256, 12289)])
+@pytest.mark.parametrize(
+    "n,q",
+    [
+        (4, 17),
+        (8, 17),
+        (16, 97),
+        (32, 193),
+        (64, 257),
+        (128, 257),
+        (256, 7681),
+        (256, 12289),
+    ],
+)
 def test_ntt_matches_schoolbook(n, q):
     ring = PolynomialRing(n, q)
     for _ in range(10):

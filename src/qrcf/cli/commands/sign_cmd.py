@@ -19,7 +19,11 @@ def _run(args) -> None:
 
 def register(subparsers) -> None:
     parser = subparsers.add_parser("sign", help="Sign a message with ML-DSA")
-    parser.add_argument("--algorithm", choices=list(_SCHEMES.keys()), default="ml-dsa-65")
-    parser.add_argument("--private-key", required=True, help="Base64-encoded signing key")
+    parser.add_argument(
+        "--algorithm", choices=list(_SCHEMES.keys()), default="ml-dsa-65"
+    )
+    parser.add_argument(
+        "--private-key", required=True, help="Base64-encoded signing key"
+    )
     parser.add_argument("--message", required=True, help="Message to sign")
     parser.set_defaults(handler=_run)

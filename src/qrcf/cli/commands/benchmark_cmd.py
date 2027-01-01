@@ -13,7 +13,9 @@ def _run(args) -> None:
     plaintext = os.urandom(args.size)
     results = [
         time_operation(
-            "AES-256-GCM encrypt", lambda: aes_gcm.encrypt(key, nonce, plaintext), iterations=args.iterations
+            "AES-256-GCM encrypt",
+            lambda: aes_gcm.encrypt(key, nonce, plaintext),
+            iterations=args.iterations,
         ),
         time_operation(
             "ChaCha20-Poly1305 encrypt",
@@ -25,7 +27,13 @@ def _run(args) -> None:
 
 
 def register(subparsers) -> None:
-    parser = subparsers.add_parser("benchmark", help="Run a quick benchmark of the symmetric ciphers")
-    parser.add_argument("--size", type=int, default=4096, help="Plaintext size in bytes")
-    parser.add_argument("--iterations", type=int, default=100, help="Number of iterations")
+    parser = subparsers.add_parser(
+        "benchmark", help="Run a quick benchmark of the symmetric ciphers"
+    )
+    parser.add_argument(
+        "--size", type=int, default=4096, help="Plaintext size in bytes"
+    )
+    parser.add_argument(
+        "--iterations", type=int, default=100, help="Number of iterations"
+    )
     parser.set_defaults(handler=_run)

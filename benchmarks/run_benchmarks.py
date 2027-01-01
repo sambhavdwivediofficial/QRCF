@@ -30,7 +30,9 @@ def main() -> None:
     results.append(
         time_operation(
             "AES-256-GCM decrypt (4 KiB)",
-            lambda: aes_gcm.decrypt(key, nonce, aes_ciphertext.ciphertext, aes_ciphertext.tag),
+            lambda: aes_gcm.decrypt(
+                key, nonce, aes_ciphertext.ciphertext, aes_ciphertext.tag
+            ),
             iterations=200,
         )
     )
@@ -46,13 +48,17 @@ def main() -> None:
     results.append(
         time_operation(
             "ChaCha20-Poly1305 decrypt (4 KiB)",
-            lambda: chacha20_poly1305.decrypt(key, nonce, cp_ciphertext.ciphertext, cp_ciphertext.tag),
+            lambda: chacha20_poly1305.decrypt(
+                key, nonce, cp_ciphertext.ciphertext, cp_ciphertext.tag
+            ),
             iterations=200,
         )
     )
 
     for scheme in (ML_KEM_512, ML_KEM_768, ML_KEM_1024):
-        results.append(time_operation(f"{scheme.algorithm} keygen", scheme.keygen, iterations=20))
+        results.append(
+            time_operation(f"{scheme.algorithm} keygen", scheme.keygen, iterations=20)
+        )
         keypair = scheme.keygen()
         results.append(
             time_operation(
@@ -65,7 +71,9 @@ def main() -> None:
         results.append(
             time_operation(
                 f"{scheme.algorithm} decapsulate",
-                lambda kp=keypair, enc=encapsulation: scheme.decapsulate(kp.private_key, enc.ciphertext),
+                lambda kp=keypair, enc=encapsulation: scheme.decapsulate(
+                    kp.private_key, enc.ciphertext
+                ),
                 iterations=20,
             )
         )
@@ -82,15 +90,21 @@ def main() -> None:
     results.append(
         time_operation(
             "qrcf-research-cipher-level1 encrypt",
-            lambda: research_encrypt(research_keypair.public_key, message, RESEARCH_LEVEL1),
+            lambda: research_encrypt(
+                research_keypair.public_key, message, RESEARCH_LEVEL1
+            ),
             iterations=20,
         )
     )
-    research_ciphertext = research_encrypt(research_keypair.public_key, message, RESEARCH_LEVEL1)
+    research_ciphertext = research_encrypt(
+        research_keypair.public_key, message, RESEARCH_LEVEL1
+    )
     results.append(
         time_operation(
             "qrcf-research-cipher-level1 decrypt",
-            lambda: research_decrypt(research_keypair.private_key, research_ciphertext, RESEARCH_LEVEL1),
+            lambda: research_decrypt(
+                research_keypair.private_key, research_ciphertext, RESEARCH_LEVEL1
+            ),
             iterations=20,
         )
     )
